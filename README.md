@@ -1,5 +1,121 @@
 # Learning Agent - Project Achievements
 
+## Setup and Running
+
+### Prerequisites
+
+- Git
+- Python 3.10 or newer
+- Node.js and npm
+- Docker Desktop or Docker Engine
+- Magnitude, running locally and serving an OpenAI-compatible inference API
+- A model loaded in Magnitude; the default in this project is
+  `hf:unsloth/Qwen3.5-4B-MTP-GGUF/Qwen3.5-4B-UD-Q4_K_XL.gguf`
+
+The application uses Python/FastAPI/Uvicorn for the backend, Next.js/React/TypeScript
+for the web interface, Redis Stack/RedisVL for Redis-backed history and semantic
+cache, Qdrant for notebook PDF retrieval, FastEmbed for embeddings, SQLite for
+notebook/upload metadata, and Magnitude for model inference. Docker is used to
+run the Redis and Qdrant services locally.
+
+### Clone and install
+
+```bash
+git clone https://github.com/Aryan6600/Thinker.git
+cd Thinker
+
+# Backend
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+
+# Frontend
+cd learning-agent-web
+npm ci
+cd ..
+```
+
+Create local environment settings:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` if your Redis, Qdrant, CORS, or Magnitude endpoints differ. The
+defaults expect Redis on `localhost:6379`, Qdrant on `localhost:6333`, the
+frontend at `http://localhost:3000`, and Magnitude at
+`http://127.0.0.1:10100`.
+
+### Start Redis Stack and Qdrant with Docker
+
+Redis Stack is used instead of plain Redis because RedisVL/semantic caching
+requires RediSearch and related Redis Stack capabilities.
+
+Create and start the containers:
+
+```bash
+docker run -d --name learning-agent-redis \
+  -p 6379:6379 redis/redis-stack-server:latest
+
+docker run -d --name learning-agent-qdrant \
+  -p 6333:6333 \
+  -v learning-agent-qdrant-data:/qdrant/storage \
+  qdrant/qdrant:latest
+```
+
+If containers already exist, start them with:
+
+```bash
+docker start learning-agent-redis
+docker start learning-agent-qdrant
+```
+
+Inspect or stop them with:
+
+```bash
+docker ps
+docker stop learning-agent-redis learning-agent-qdrant
+```
+
+If Docker reports that a container name is already in place, remove only that
+named container after confirming it is not needed, then run the create command
+again:
+
+```bash
+docker rm learning-agent-redis
+docker rm learning-agent-qdrant
+```
+
+Qdrant's dashboard is available at `http://localhost:6333/dashboard` when the
+container is running.
+
+### Start Magnitude and the application
+
+Start Magnitude outside this repository, load the configured model, and make
+sure its OpenAI-compatible chat-completions API is available at the URL in
+`INFERENCE_URL` (`http://127.0.0.1:10100/inference/v1/chat/completions` by
+default). Magnitude installation/start commands depend on the Magnitude
+installation being used, so configure those separately and update `.env` to
+match the running endpoint.
+
+From the repository root, start the backend:
+
+```bash
+source .venv/bin/activate
+uvicorn app:app --reload --host 127.0.0.1 --port 8000
+```
+
+In a second terminal, start the frontend:
+
+```bash
+cd learning-agent-web
+npm run dev
+```
+
+Open `http://localhost:3000`. The backend API runs at
+`http://127.0.0.1:8000`.
+
 ## Project Goal
 
 Learning Agent started as a basic FastAPI application and evolved into a local

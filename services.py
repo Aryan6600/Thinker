@@ -1,6 +1,11 @@
 """Shared application services."""
 
 import redis
+from config import REDIS_DB, REDIS_HOST, REDIS_PORT
 
-# Redis defaults to localhost:6379.
-redis_client = redis.Redis(decode_responses=True)
+redis_client = redis.Redis(
+    host=REDIS_HOST,
+    port=REDIS_PORT,
+    db=REDIS_DB,
+    decode_responses=True,
+)
