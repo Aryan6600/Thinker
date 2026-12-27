@@ -13,22 +13,28 @@ from pypdf import PdfReader
 from qdrant_client import QdrantClient
 from qdrant_client.http import models
 from qdrant_client.models import Filter, FieldCondition, MatchValue
+from config import (
+    QDRANT_CHUNK_OVERLAP,
+    QDRANT_CHUNK_SIZE,
+    QDRANT_COLLECTION,
+    QDRANT_EMBEDDING_MODEL,
+    QDRANT_HOST,
+    QDRANT_PORT,
+)
 
 
 
 class QdrantPdfStore:
     """Parse PDFs, embed their text, and store/query chunks in Qdrant."""
 
-    DEFAULT_EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
-
     def __init__(
         self,
-        host: str = "localhost",
-        port: int = 6333,
-        collection_name: str = "pdf_documents",
-        embedding_model: str = DEFAULT_EMBEDDING_MODEL,
-        chunk_size: int = 1000,
-        chunk_overlap: int = 200,
+        host: str = QDRANT_HOST,
+        port: int = QDRANT_PORT,
+        collection_name: str = QDRANT_COLLECTION,
+        embedding_model: str = QDRANT_EMBEDDING_MODEL,
+        chunk_size: int = QDRANT_CHUNK_SIZE,
+        chunk_overlap: int = QDRANT_CHUNK_OVERLAP,
     ) -> None:
         if chunk_overlap >= chunk_size:
             raise ValueError("chunk_overlap must be smaller than chunk_size")

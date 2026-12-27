@@ -9,14 +9,12 @@ from routes.pages import router as pages_router
 from routes.pages import STATIC_DIR
 from routes.uploads import router as uploads_router
 from routes.get_data import router as get_data_router
+from config import CORS_ORIGINS
 
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-    ],
+    allow_origins=CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
