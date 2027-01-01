@@ -5,11 +5,10 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 import json
 from redisvl.query.filter import Tag
-from redis import Redis
-from . import store, llmCache
+from . import llmCache
+from services import get_qdrant_store, get_redis_client
 from .stream_response import stream_response
 import requests
-from services import redis_client
 from config import (
     INFERENCE_CONNECT_TIMEOUT,
     INFERENCE_MODEL,
@@ -33,10 +32,12 @@ class UserQuery(BaseModel):
 
 @router.post("/query")
 def query(request: UserQuery):
+    store = get_qdrant_store()
     """Stream an inference response for a user query."""
     notebook_id = request.notebook_id
     query = request.query
     notebook_filter = Tag("notebook_id") == notebook_id
+    redis_client = get_redis_client()
     stored_messages = redis_client.get(f"chat_history:{notebook_id}")
     messages = json.loads(stored_messages) if stored_messages else []
     context = messages.copy()
@@ -55,12 +56,9 @@ def query(request: UserQuery):
         except:
             context_list = []
             qdrant_results +="Error: Can't query Qdrant Store for Context, response will be inaccurate"
-        # print(context_list)
 
         for i in context_list:
             qdrant_results += i['payload']['text']
-
-        print("Context: ", qdrant_results)
 
         context.append({"role": "user", "content": qdrant_results})
 

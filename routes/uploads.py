@@ -5,11 +5,9 @@ from pathlib import Path
 import mimetypes
 import sqlite3
 import uuid
-from . import store
-from . import PROJECT_DIR
+from services import get_qdrant_store
 from .import UPLOAD_DB
 from . import UPLOAD_DIR
-from pydantic import BaseModel
 
 router = APIRouter()
 
@@ -18,6 +16,7 @@ async def upload_file(
     file: UploadFile = File(...),
     notebook_id: str = Form(...),
 ):
+    
     """Store an uploaded PDF on disk, record it, and index it in Qdrant."""
     original_filename = Path((file.filename or "").replace("\\", "/")).name
     if not original_filename:
@@ -34,7 +33,6 @@ async def upload_file(
 
     upload_id = str(uuid.uuid4())
     upload_folder = UPLOAD_DIR / notebook_id / upload_id
-    print("Works till here 1")
     upload_folder.mkdir(parents=True, exist_ok=True)
     stored_file = upload_folder / original_filename
 
@@ -63,7 +61,7 @@ async def upload_file(
         raise
 
     try:
-        indexed_chunk_count = store.store_pdf(stored_file,notebook_id)
+        indexed_chunk_count = get_qdrant_store().store_pdf(stored_file,notebook_id)
     except Exception as exc:
         with sqlite3.connect(UPLOAD_DB) as connection:
             connection.execute("DELETE FROM uploads WHERE id = ?", (upload_id,))

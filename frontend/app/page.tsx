@@ -72,7 +72,7 @@ export default function NotebooksPage() {
     <main className={styles.notebooksPage}>
       <header className={styles.notebooksHeader}>
         <div>
-          <p className={styles.eyebrow}>Learning Agent</p>
+          <p className={styles.eyebrow}>Thinker</p>
           <h1>Notebooks</h1>
         </div>
         <button type="button" onClick={createNotebook} disabled={creating}>

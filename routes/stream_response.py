@@ -1,6 +1,7 @@
 from fastapi import Response
 import json
-from . import redis_client, llmCache
+from . import llmCache
+from services import get_redis_client
 
 def stream_response(response: Response, messages: list, notebook_id: str,
                     query: str, cached_response=None):
@@ -26,11 +27,9 @@ def stream_response(response: Response, messages: list, notebook_id: str,
 
                 if "error" in chunk:
                     yield "data: " + json.dumps({"error": chunk["error"]}) + "\n\n"
-                    print(chunk)
                     return
 
                 if "timings" in chunk:
-                    print(chunk)
                     yield "data: " + json.dumps({"timings": chunk["timings"]}) + "\n\n"
 
                 choices = chunk.get("choices", [])
@@ -57,6 +56,6 @@ def stream_response(response: Response, messages: list, notebook_id: str,
                 filters={"notebook_id": notebook_id}
             )
         messages.append({"role": "assistant", "content": assistant_content})
-        redis_client.set(f"chat_history:{notebook_id}", json.dumps(messages))
+        get_redis_client().set(f"chat_history:{notebook_id}", json.dumps(messages))
 
     yield "data: [DONE]\n\n"

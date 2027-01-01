@@ -5,7 +5,7 @@ import json
 import uuid
 from .import UPLOAD_DB
 
-from services import redis_client
+from services import get_redis_client
 
 router = APIRouter()
 
@@ -33,6 +33,7 @@ def get_files(notebook_id: str = Query(...)):
 
 @router.get('/chat_history')
 def get_chat_history(notebook_id: str = Query(...)):
+    redis_client = get_redis_client()
     chat = redis_client.get(f"chat_history:{notebook_id}")
     if not chat:
         return []
