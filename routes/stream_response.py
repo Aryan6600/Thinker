@@ -1,7 +1,11 @@
-from fastapi import Response
 import json
-from . import llmCache
+
+from fastapi import Response
+
 from services import get_redis_client
+
+from . import llmCache
+
 
 def stream_response(response: Response, messages: list, notebook_id: str,
                     query: str, cached_response=None):

@@ -1,14 +1,13 @@
 """Chat inference routes."""
 
-from fastapi import APIRouter, HTTPException, Response
+import json
+
+import requests
+from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-import json
 from redisvl.query.filter import Tag
-from . import llmCache
-from services import get_qdrant_store, get_redis_client
-from .stream_response import stream_response
-import requests
+
 from config import (
     INFERENCE_CONNECT_TIMEOUT,
     INFERENCE_MODEL,
@@ -16,7 +15,10 @@ from config import (
     INFERENCE_REASONING_EFFORT,
     INFERENCE_URL,
 )
+from services import get_qdrant_store, get_redis_client
 
+from . import llmCache
+from .stream_response import stream_response
 
 router = APIRouter()
 MODEL = INFERENCE_MODEL
@@ -48,12 +50,12 @@ def query(request: UserQuery):
             return_fields=["prompt","response","metadata"],
             filter_expression=notebook_filter
             )
-    except:
-        raise HTTPException()
+    except ValueError as e:
+        raise HTTPException(code=500, detail=f"Internal Server error.: {e}")
 
     if not cached_response:
         try: context_list = store.query_store(notebook_id,query)
-        except:
+        except ValueError:
             context_list = []
             qdrant_results +="Error: Can't query Qdrant Store for Context, response will be inaccurate"
 

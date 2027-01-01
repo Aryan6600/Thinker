@@ -1,11 +1,13 @@
+import json
+import sqlite3
+import uuid
+
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
-import sqlite3
-import json
-import uuid
-from .import UPLOAD_DB
 
 from services import get_redis_client
+
+from . import UPLOAD_DB
 
 router = APIRouter()
 
@@ -54,17 +56,17 @@ def create_new_notebook():
     with sqlite3.connect(UPLOAD_DB) as connection:
         new_id = str(uuid.uuid4())
 
-        data = connection.execute("INSERT into notebooks(id, name) values(?,?);",(new_id,"Untilted."))
+        connection.execute("INSERT into notebooks(id, name) values(?,?);",(new_id,"Untilted."))
    
         return {"id":new_id}
 
 @router.post('/notebooks/update/title')
-def create_new_notebook(req:TitleChangeReq):
+def change_notebook_title(req:TitleChangeReq):
     new_title = req.new_title
     notebook_id = req.notebook_id
 
     with sqlite3.connect(UPLOAD_DB) as connection:
 
-        data = connection.execute("UPDATE notebooks SET name=? WHERE id=?",(new_title ,notebook_id))
+        connection.execute("UPDATE notebooks SET name=? WHERE id=?",(new_title ,notebook_id))
 
     return new_title

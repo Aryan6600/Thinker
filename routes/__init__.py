@@ -1,7 +1,6 @@
 """Application route modules."""
-from pathlib import Path
 import sqlite3
-
+from pathlib import Path
 
 PROJECT_DIR = Path(__file__).parent.parent
 UPLOAD_DIR = PROJECT_DIR / "uploads"
@@ -41,16 +40,17 @@ def init_database():
 
 init_database()
 
+from fastembed import TextEmbedding
 from redisvl.extensions.cache.llm import SemanticCache
 from redisvl.utils.vectorize.custom import CustomVectorizer
-from fastembed import TextEmbedding
-from services import get_redis_client
+
 from config import (
     CACHE_DISTANCE_THRESHOLD,
     CACHE_EMBEDDING_MODEL,
     CACHE_NAME,
     CACHE_TTL,
 )
+from services import get_redis_client
 
 embedding_model = TextEmbedding(model_name=CACHE_EMBEDDING_MODEL)
 

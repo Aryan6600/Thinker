@@ -1,20 +1,23 @@
 """File upload routes."""
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
-from pathlib import Path
 import mimetypes
 import sqlite3
 import uuid
+from pathlib import Path
+from typing import Annotated
+
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+
 from services import get_qdrant_store
-from .import UPLOAD_DB
-from . import UPLOAD_DIR
+
+from . import UPLOAD_DB, UPLOAD_DIR
 
 router = APIRouter()
 
 @router.post("/upload")
 async def upload_file(
-    file: UploadFile = File(...),
-    notebook_id: str = Form(...),
+    file: Annotated[UploadFile, File(...)],
+    notebook_id: Annotated[str, Form(...)],
 ):
     
     """Store an uploaded PDF on disk, record it, and index it in Qdrant."""

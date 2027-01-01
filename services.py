@@ -1,9 +1,9 @@
 """Shared application services."""
 
 import redis
+
 from config import REDIS_DB, REDIS_HOST, REDIS_PORT
 from qdrant_pdf_store import QdrantPdfStore
-
 
 redis_client: redis.Redis | None = None
 
