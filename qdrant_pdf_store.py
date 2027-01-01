@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -12,7 +12,8 @@ from fastembed import TextEmbedding
 from pypdf import PdfReader
 from qdrant_client import QdrantClient
 from qdrant_client.http import models
-from qdrant_client.models import Filter, FieldCondition, MatchValue
+from qdrant_client.models import FieldCondition, Filter, MatchValue
+
 from config import (
     QDRANT_CHUNK_OVERLAP,
     QDRANT_CHUNK_SIZE,
@@ -21,7 +22,6 @@ from config import (
     QDRANT_HOST,
     QDRANT_PORT,
 )
-
 
 
 class QdrantPdfStore:
@@ -108,7 +108,7 @@ class QdrantPdfStore:
     def store_pdf(self, pdf_path: str | os.PathLike[str],notebook_id: str) -> int:
         """Parse a PDF, embed its chunks, and upsert them into Qdrant."""
         pages = self.parse_pdf(pdf_path)
-        date_chunked = datetime.now(timezone.utc).isoformat()
+        date_chunked = datetime.now(UTC).isoformat()
         pending_points: list[tuple[str, dict[str, Any]]] = []
         point_texts: list[str] = []
 

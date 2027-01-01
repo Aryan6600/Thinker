@@ -46,12 +46,29 @@ export default function NotebooksPage() {
       setError("Could not load notebooks.");
       return;
     }
-    const data = await response.json();
-    setNotebooks(Array.isArray(data) ? data : []);
+    return await response.json();
   }
 
   useEffect(() => {
-    loadNotebooks();
+
+    let cancelled = false;
+
+    async function run(){
+      try{
+        const data = await loadNotebooks();
+        if(!cancelled){
+          setNotebooks(Array.isArray(data) ? data : []);
+        }
+      }catch{
+        if(!cancelled){
+          setError("Could not load notebooks.");
+        }
+      }
+    }
+    run();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   async function createNotebook() {

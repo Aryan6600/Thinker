@@ -54,10 +54,11 @@ function NotebookPage() {
     setTitleDraft(currentNotebookName);
   }, [currentNotebookName]);
 
-  async function loadData() {
+  async function loadData(cancelled: boolean = false,targetNotebookId: string) {
+    if(cancelled) return;
     const [historyResponse, uploadsResponse, notebooksResponse] = await Promise.all([
-      fetch(backendUrl(`/chat_history?notebook_id=${encodeURIComponent(notebookId)}`)),
-      fetch(backendUrl(`/uploaded_files?notebook_id=${encodeURIComponent(notebookId)}`)),
+      fetch(backendUrl(`/chat_history?notebook_id=${encodeURIComponent(targetNotebookId)}`)),
+      fetch(backendUrl(`/uploaded_files?notebook_id=${encodeURIComponent(targetNotebookId)}`)),
       fetch(backendUrl("/notebooks/all")),
     ]);
 
@@ -80,12 +81,29 @@ function NotebookPage() {
     }
     if (notebooksResponse.ok) {
       const data = await notebooksResponse.json();
-      setNotebooks(Array.isArray(data) ? data : []);
+      return data
     }
   }
 
   useEffect(() => {
-    loadData();
+    let cancelled = false;
+    async function run() {
+      try {
+        const data = await loadData(cancelled,notebookId);
+        if (!cancelled) {
+          setNotebooks(Array.isArray(data) ? data : []);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setNotebooks([]);
+        }
+        console.error("Could not load notebooks:", err);
+      }
+    }
+    run();
+    return () => {
+      cancelled = true;
+    };
   }, [notebookId]);
 
   useEffect(() => {
@@ -150,7 +168,7 @@ function NotebookPage() {
     }
     setStatus(`Stored ${data.indexed_chunk_count ?? 0} chunks.`);
     form.reset();
-    loadData();
+    loadData(false, notebookId);
   }
 
   async function sendMessage(event: FormEvent) {

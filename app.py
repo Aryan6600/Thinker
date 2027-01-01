@@ -1,13 +1,12 @@
 """FastAPI application entrypoint."""
 
 from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
-from routes.chat import router as chat_router
-from routes.uploads import router as uploads_router
-from routes.get_data import router as get_data_router
 from config import CORS_ORIGINS
+from routes.chat import router as chat_router
+from routes.get_data import router as get_data_router
+from routes.uploads import router as uploads_router
 
 app = FastAPI()
 app.add_middleware(
