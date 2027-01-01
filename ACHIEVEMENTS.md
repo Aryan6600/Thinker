@@ -1,4 +1,4 @@
-# Learning Agent — Project Achievements
+# Thinker — Project Achievements
 
 ## Project goal
 
@@ -330,7 +330,7 @@ For example, a returned match can look like:
       "chunk_num": 1,
       "date_chunked": "2026-12-23T07:24:46.175472+00:00",
       "file_name": "ARYAN_CW_REPORT_FINAL_FORMATTED.pdf",
-      "source_path": "/Users/aryantiwari/Desktop/CS/Learning Agent /uploads/1bfd026d-d228-4f34-8de8-a9d5a8b20229/ARYAN_CW_REPORT_FINAL_FORMATTED.pdf",
+      "source_path": "<local path redacted>",
       "file_size_bytes": 2056716,
       "total_pages": 29,
       "pdf_title": null,

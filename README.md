@@ -1,6 +1,6 @@
-# Learning Agent
+# Thinker
 
-Learning Agent is a local-first study assistant with notebook-scoped chat and
+Thinker is a local-first study assistant with notebook-scoped chat and
 PDF retrieval. It uses a FastAPI backend, a Next.js frontend, Redis Stack for
 chat history and semantic cache, Qdrant for PDF search, and a local
 OpenAI-compatible inference server.
@@ -53,17 +53,17 @@ Both services can be run locally in Docker. Redis Stack is required for the
 RedisVL semantic cache features.
 
 ```bash
-docker run -d --name learning-agent-redis \
+docker run -d --name thinker-redis \
   -p 6379:6379 redis/redis-stack-server:latest
 
-docker run -d --name learning-agent-qdrant \
+docker run -d --name thinker-qdrant \
   -p 6333:6333 \
-  -v learning-agent-qdrant-data:/qdrant/storage \
+  -v thinker-qdrant-data:/qdrant/storage \
   qdrant/qdrant:latest
 ```
 
 If you already created these containers, start them with
-`docker start learning-agent-redis learning-agent-qdrant`. Qdrant's dashboard
+`docker start thinker-redis thinker-qdrant`. Qdrant's dashboard
 is available at `http://localhost:6333/dashboard`.
 
 ### Configure local model inference
@@ -148,7 +148,7 @@ For frontend-specific instructions and screenshots, see
 
 ## Project Goal
 
-Learning Agent started as a basic FastAPI application and evolved into a local
+Thinker started as a basic FastAPI application and evolved into a local
 chat interface that sends prompts to a Magnitude-hosted LLM and streams model
 responses to a browser.
 

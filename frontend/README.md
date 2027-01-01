@@ -1,13 +1,13 @@
-# Learning Agent frontend
+# Thinker frontend
 
 The frontend is a Next.js app for notebook-scoped chat and PDF-assisted
 learning.
 
 ## Screenshots
 
-![Learning Agent home screen](../docs/home.png)
+![Thinker home screen](../docs/home.png)
 
-![Learning Agent chat screen](../docs/chat.png)
+![Thinker chat screen](../docs/chat.png)
 
 ## Setup
 
@@ -15,7 +15,7 @@ learning.
 
 - Git
 - Node.js 20.9 or newer and npm
-- The Learning Agent backend and its local services; see the
+- The Thinker backend and its local services; see the
   [project setup guide](../README.md#project-setup)
 
 Clone the repository and install the frontend dependencies:
