@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Learning Agent",
+  title: "Thinker",
   description: "Notebook-scoped document chat",
 };
 
